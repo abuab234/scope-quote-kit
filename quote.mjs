@@ -14,10 +14,13 @@ function requiredText(value, limit, label) {
   return value.trim();
 }
 export function lockBaseline(input) {
+  let revisions;
+  try { revisions = rupiah(input.revisions); }
+  catch { throw new Error('Masukkan jumlah putaran revisi berupa bilangan bulat, minimal 0.'); }
   return Object.freeze({
     project: requiredText(input.project, 100, 'Nama proyek'),
     work: requiredText(input.work, 600, 'Daftar pekerjaan'),
-    revisions: rupiah(input.revisions),
+    revisions,
     exclusions: requiredText(input.exclusions, 400, 'Pengecualian'),
     price: rupiah(input.price)
   });
