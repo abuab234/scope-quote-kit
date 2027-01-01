@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const key = 'scopekit-v1';
 const money = new Intl.NumberFormat('id-ID', { style:'currency', currency:'IDR', maximumFractionDigits:0 });
 const format = n => money.format(n);
-let baseline = null, additions = [], paid = 450000;
+let baseline = null, additions = [], paid = 0;
 const baseFields = ['project','work','revisions','exclusions','price'];
 function error(id, message='') { $(id).textContent = message; $(id).hidden = !message; }
 function node(tag, content, className) {
@@ -68,7 +68,13 @@ $('base-form').addEventListener('submit', e => {
   if (baseline) return;
   try {
     const candidate = lockBaseline(Object.fromEntries(baseFields.map(f=>[f,$(f).value])));
-    calculate(candidate, [], getPaid());
+    try { calculate(candidate, [], getPaid()); }
+    catch (err) {
+      error('paid-error', err.message);
+      error('base-error', 'Periksa uang muka di Ringkasan biaya.');
+      $('paid').focus();
+      return;
+    }
     baseline = candidate;
     error('base-error');
     lockUI(); listAddons(); render(); stored();
@@ -94,20 +100,50 @@ $('paid').addEventListener('input', () => { if (render()) stored(); });
 $('project').addEventListener('input', () => { $('sample').textContent = $('project').value === 'Website Kedai Sora' ? 'Contoh proyek' : 'Penawaran proyek'; });
 $('reset').addEventListener('click', () => {
   if (!window.confirm('Mulai penawaran baru? Data penawaran saat ini akan dihapus dari peramban. Cetak terlebih dahulu jika ingin menyimpannya.')) return;
-  try { localStorage.removeItem(key); } catch { /* reload starts a new in-memory quote */ }
-  location.reload();
+  try {
+    localStorage.removeItem(key);
+    $('storage-status').textContent = 'Data penawaran hanya tersimpan di peramban ini, bukan di server. Jangan masukkan data sensitif.';
+  } catch {
+    $('storage-status').textContent = 'Data lama mungkin masih tersimpan. Hapus data situs melalui pengaturan peramban jika ingin menghapusnya.';
+  }
+  baseline = null; additions = []; paid = 0;
+  for (const field of baseFields) { $(field).value = ''; $(field).readOnly = false; }
+  $('paid').value = '0';
+  $('addon-name').value = ''; $('addon-price').value = '';
+  $('base-state').textContent = 'Draf'; $('base-state').classList.remove('locked');
+  $('sample').textContent = 'Penawaran baru';
+  $('lock').disabled = false; $('addon-fields').disabled = true;
+  $('base-hint').textContent = 'Setelah dikunci, rincian awal tidak dapat diubah. Buat penawaran baru jika ingin mulai ulang.';
+  error('base-error'); error('addon-error'); error('paid-error');
+  for (const id of ['initial','extra','total','remaining']) $(id).textContent = '—';
+  $('print').disabled = true;
+  $('print-document').replaceChildren();
+  listAddons();
+  $('project').focus();
 });
-$('print').addEventListener('click', () => {
-  if (!baseline || !render()) return;
-  const v = calculate(baseline, additions, paid);
+function renderPrint() {
   const doc = $('print-document');
+  let v;
+  if (!baseline) {
+    doc.replaceChildren(node('h1','Penawaran belum siap'),node('p','Kunci penawaran awal terlebih dahulu, lalu cetak rincian.'));
+    return false;
+  }
+  try { v = calculate(baseline, additions, getPaid()); }
+  catch {
+    doc.replaceChildren(node('h1','Penawaran belum siap'),node('p','Periksa nominal uang muka dan total sebelum mencetak.'));
+    return false;
+  }
   const dl = node('dl');
   for (const [label,value] of [['Penawaran awal',v.initial],['Pekerjaan tambahan',v.extra],['Total setelah perubahan',v.total],['Uang muka yang sudah dibayar',v.paid],['Sisa pembayaran',v.remaining]]) {
     const row = node('div'); row.append(node('dt',label),node('dd',format(value))); dl.append(row);
   }
   const list = node('ul'); for (const item of additions) list.append(node('li', item.name+' : '+format(item.price)));
   doc.replaceChildren(node('h1','Rincian penawaran: '+baseline.project),node('h2','Penawaran awal (terkunci)'),node('p',baseline.work),node('p','Batas putaran revisi: '+baseline.revisions),node('p','Tidak termasuk: '+baseline.exclusions),node('p','Harga awal: '+format(baseline.price)),node('h2','Pekerjaan tambahan'),additions.length ? list : node('p','Belum ada pekerjaan tambahan.'),node('h2','Ringkasan biaya'),dl,node('p','Dokumen ini bukan kontrak, tagihan pajak, atau bukti persetujuan klien.','print-note'));
-  window.print();
+  return true;
+}
+window.addEventListener('beforeprint', renderPrint);
+$('print').addEventListener('click', () => {
+  if (baseline && render() && renderPrint()) window.print();
 });
 try {
   const raw = localStorage.getItem(key);
