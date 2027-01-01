@@ -12,8 +12,8 @@ Buka http://localhost:8000. Browser modern diperlukan. Tanpa paket npm, server d
 ## Alur demo
 1. Buka contoh Website Kedai Sora dan kunci penawaran awal Rp1.500.000.
 2. Tambah 1 halaman Rp250.000. Harga awal tetap Rp1.500.000, total Rp1.750.000.
-3. Dengan uang muka aktual Rp450.000, sisa menjadi Rp1.300.000.
-4. Cetak rincian atau simpan PDF melalui menu cetak peramban. Mulai penawaran baru untuk menghapus data lokal.
+3. Masukkan uang muka aktual Rp450.000 (default Rp0 agar penawaran baru tidak terblokir), sisa menjadi Rp1.300.000.
+4. Cetak rincian atau simpan PDF melalui menu cetak peramban. Mulai penawaran baru untuk menghapus data lokal dan mengosongkan isian.
 
 ## Arsitektur
 - `public/index.html`: formulir semantik, penjelasan dan ringkasan.
