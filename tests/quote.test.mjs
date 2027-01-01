@@ -30,3 +30,10 @@ test('nama, rincian dan pengecualian harus valid', () => {
   assert.throws(()=>addon({name:'',price:100}));
   assert.throws(()=>lockBaseline({...input,work:'x'.repeat(601)}));
 });
+
+test('penawaran Rp300.000 dapat dikunci tanpa uang muka', () => {
+  const baseline = lockBaseline({...input,price:'300000'});
+  assert.equal(calculate(baseline,[],0).remaining,300000);
+  assert.throws(()=>calculate(baseline,[],450000),/Uang muka melebihi total/);
+  assert.throws(()=>lockBaseline({...input,revisions:'-1'}),/jumlah putaran revisi/);
+});
