@@ -29,7 +29,7 @@
             <label for="work">Pekerjaan yang termasuk</label><textarea id="work" required maxlength="600" rows="3">Landing page
 3 halaman
 Tampilan responsif</textarea>
-            <div class="form-row"><div><label for="revisions">Batas putaran revisi</label><input id="revisions" inputmode="numeric" required type="text" value="2"></div><div><label for="price">Harga awal (Rp)</label><input id="price" inputmode="numeric" required type="text" value="1500000"></div></div>
+            <div class="form-row"><div><label for="revisions">Batas putaran revisi</label><input id="revisions" inputmode="numeric" required type="text" value="2" aria-describedby="base-error"></div><div><label for="price">Harga awal (Rp)</label><input id="price" inputmode="numeric" required type="text" value="1500000"></div></div>
             <label for="exclusions">Pekerjaan yang tidak termasuk</label><textarea id="exclusions" required maxlength="400" rows="2">Hosting, domain, dan konten belum termasuk.</textarea>
             <p class="error" id="base-error" role="alert" hidden></p>
             <button type="submit" id="lock" class="primary">Kunci penawaran awal</button>
@@ -50,10 +50,10 @@ Tampilan responsif</textarea>
       <aside class="card summary" aria-labelledby="summary-heading">
         <div class="card-heading"><span class="step-no">03</span><div><h2 id="summary-heading">Ringkasan biaya</h2><p>Harga awal dan tambahan tetap terpisah.</p></div></div>
         <dl class="amounts" aria-live="polite"><div><dt>Penawaran awal</dt><dd id="initial">Rp1.500.000</dd></div><div><dt>Pekerjaan tambahan</dt><dd id="extra">Rp0</dd></div><div class="total"><dt>Total setelah perubahan</dt><dd id="total">Rp1.500.000</dd></div></dl>
-        <label for="paid">Uang muka yang sudah dibayar (Rp)</label><input id="paid" inputmode="numeric" type="text" required value="450000">
-        <p class="hint">Masukkan nominal yang benar-benar sudah dibayar, bukan persentase baru.</p>
+        <label for="paid">Uang muka yang sudah dibayar (Rp)</label><input id="paid" inputmode="numeric" type="text" required value="0" aria-describedby="paid-error">
+        <p class="hint">Masukkan nominal yang sudah dibayar. Isi 0 bila belum ada pembayaran. Contoh alur demo: Rp450.000.</p>
         <p id="paid-error" class="error" role="alert" hidden></p>
-        <div class="balance" aria-live="polite"><span>Sisa pembayaran</span><strong id="remaining">Rp1.050.000</strong></div>
+        <div class="balance" aria-live="polite"><span>Sisa pembayaran</span><strong id="remaining">Rp1.500.000</strong></div>
         <button class="primary print-button" id="print" type="button" disabled>Cetak penawaran</button>
         <p class="hint">Gunakan menu cetak untuk menyimpan PDF atau mencetak kertas A4.</p>
         <hr>
